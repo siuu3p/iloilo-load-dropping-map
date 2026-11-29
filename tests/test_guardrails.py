@@ -6,7 +6,7 @@ import datetime, json, pathlib, shutil, subprocess, sys, tempfile, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
-from checks import check_events, diff_events, stale_readme, stale_text  # noqa: E402
+from checks import check_events, diff_events, short, stale_readme, stale_text, summary  # noqa: E402
 from xlsx_fixture import COLUMNS, frac, serial, workbook_from_events, write_xlsx  # noqa: E402
 
 EVENTS = json.loads((ROOT / "src/events.json").read_text(encoding="utf8"))
@@ -185,7 +185,9 @@ class Checks(unittest.TestCase):
         self.assertEqual(diff_events(a, b), ([["d", "g", 7, 8]], [["d", "f", 5, 6]], [(["d", "f", 1, 2], ["d", "f", 1, 3])]))
 
     def test_stale_readme(self):
-        r = "replay, Aug 27 – Sep 15, 2026.\n- 197 outages across 31 feeders, from"
+        s = summary(EVENTS)
+        r = (f"replay, {short(s['first'])} – {short(s['last'])}, {s['last'].year}.\n"
+             f"- {s['outages']} outages across {s['feeders']} feeders, from")
         self.assertEqual(len(stale_readme(r, EVENTS)), 0)
         out = stale_readme(r, EVENTS + [[NEXT, "Jaro Feeder 1", 1080, 1170]])
         self.assertEqual(len(out), 2)
