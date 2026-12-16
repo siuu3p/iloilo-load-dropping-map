@@ -287,7 +287,7 @@ const IMG_BOUNDS = [[10.660608, 122.486572], [10.790141, 122.607422]];
 const T0 = 660, W = 720;
 // Volunteer feed: a Google Sheet published to the web as CSV (File > Share > Publish to web).
 // Columns by header name: Date, Feeder, Time off, Time on. Empty string = built-in data only.
-const SHEET_CSV = "";
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSTSobvOVfQ2hkUQ4QT9n3iHHGDYZrqzCkfrtp-ihkWOLR85NoIXy9kaE26abKFEGcz_2RiAaXeAtNZ/pub?gid=1990448687&single=true&output=csv";
 const sheetText = await getSheet();
 const EV = mergeSheet(__EVENTS__, sheetText);
 async function getSheet() {
