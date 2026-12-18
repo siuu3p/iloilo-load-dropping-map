@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="siuu3p">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: 'self'; connect-src https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Iloilo Load Dropping Replay</title>
 <meta name="description" content="Replay of MORE Power's manual load dropping in Iloilo City, Aug 27 to Sep 15, 2026: 197 outages across 31 feeders, and the hours each barangay went without power.">
 <meta property="og:type" content="website">
@@ -41,7 +41,9 @@ h1{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:.02e
 .head{display:grid;gap:2px}
 .transport{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .tctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.tstrip{min-width:0}
+.tstrip{min-width:0;position:relative}
+.stip{position:absolute;top:-6px;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:600 11px var(--mono);background:rgba(11,14,20,.94);border:1px solid var(--line);border-radius:5px;padding:3px 7px}
+.stip[hidden]{display:none}
 .transport .days{grid-column:1/-1}
 .mapbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
 .mapbar button,.mapbar select{font-size:12px;padding:5px 10px}
@@ -213,7 +215,7 @@ button:focus-visible,select:focus-visible,.strip:focus-visible{outline:2px solid
       </select>
     </div>
     <div class="tstrip">
-      <canvas class="strip" id="strip" tabindex="0" aria-label="Timeline. Bar height is feeders dark at once. Drag, or use left and right arrow keys."></canvas>
+      <span class="stip" id="stip" hidden></span><canvas class="strip" id="strip" tabindex="0" aria-label="Timeline. Bar height is feeders dark at once. Drag, or use left and right arrow keys."></canvas>
       <div class="striplab"><span data-t="Feeders dark at once">Feeders dark at once</span><span id="peak"></span></div>
     </div>
     <div class="days" id="days" aria-label="Jump to day"></div>
@@ -431,6 +433,8 @@ const HIL = {
   "Source: MORE Power’s Facebook posts": "Halin sa: mga post sang MORE Power sa Facebook",
   "Was your barangay hit?": "Naapektuhan bala ang inyo barangay?",
   "Feeder-hours lost since": "Feeder-hours nga nadula halin",
+  "area unknown": "wala mahibal-i ang sakop",
+  "dark at once": "dungan nga wala kuryente",
   "Play": "I-play", "Pause": "I-pause",
   "Live": "Subong", "Heatmap": "Heatmap",
   "Badges": "Badge", "Rings": "Bilog", "No markers": "Wala marker",
@@ -463,7 +467,24 @@ for (const f of FEEDERS) for (const b of FD[f].b) { const n = b.replace(/\*$/, "
 
 // map
 const map = L.map("map", {zoomSnap: 0.25, maxBounds: L.latLngBounds(IMG_BOUNDS).pad(0.05), maxBoundsViscosity: 0.8, minZoom: 12.5, maxZoom: 17, attributionControl: true});
-L.imageOverlay(IMG, IMG_BOUNDS, {attribution: "Imagery: Sentinel-2 cloudless 2024 © EOX (Copernicus data) · Roads/labels © Esri · Boundaries PSA · Substations © OpenStreetMap"}).addTo(map);
+const base = L.imageOverlay(IMG, IMG_BOUNDS, {attribution: "Imagery: Sentinel-2 cloudless 2024 © EOX (Copernicus data) · Roads/labels © Esri · Boundaries PSA · Substations © OpenStreetMap"}).addTo(map);
+// The page carries a 1/3-size image so it stays light and works offline. The full image (src/base.webp,
+// next to index.html on the site) loads only once the screen needs more detail than the light one has.
+const IMG_HI = "src/base.webp";
+let hiState = 0;
+function maybeHi() {
+  const el = base.getElement();
+  if (hiState || !el || !el.naturalWidth) return;
+  const pxPerDeg = el.naturalWidth / (IMG_BOUNDS[1][1] - IMG_BOUNDS[0][1]);
+  const need = 256 * 2 ** map.getZoom() / 360 * (window.devicePixelRatio || 1);
+  if (need < pxPerDeg * 1.25) return;
+  hiState = 1;
+  const im = new Image();
+  im.onload = () => { base.setUrl(IMG_HI); hiState = 2; };
+  im.onerror = () => hiState = 2; // offline or opened from disk without src/: keep the light image
+  im.src = IMG_HI;
+}
+base.on("load", maybeHi);
 const HOME = L.latLngBounds([[10.684, 122.522], [10.742, 122.590]]);
 map.fitBounds(HOME);
 const BASE = {color: "rgba(255,255,255,.28)", weight: 0.7, fillColor: "#ffc24a", fillOpacity: 0};
@@ -521,8 +542,17 @@ function drawStrip(t) {
 let dragging = false;
 const stripSeek = e => { const r = strip.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * TOTAL); };
 strip.addEventListener("pointerdown", e => { dragging = true; strip.setPointerCapture(e.pointerId); stripSeek(e); });
-strip.addEventListener("pointermove", e => dragging && stripSeek(e));
-strip.addEventListener("pointerup", () => dragging = false);
+strip.addEventListener("pointermove", e => { if (dragging) stripSeek(e); stripTip(e); });
+strip.addEventListener("pointerleave", () => $("stip").hidden = true);
+// readout under the pointer: day, time and feeders dark at that moment
+function stripTip(e) {
+  const r = strip.getBoundingClientRect(), x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
+  const g = Math.min(TOTAL - 0.01, x / r.width * TOTAL), di = Math.floor(g / W), tip = $("stip");
+  tip.textContent = `${fmtShort(DAYS[di])} ${fmtHM(T0 + g % W)} · ${conc[Math.floor(g / BK)]} ${tr("dark at once")}`;
+  tip.style.left = Math.min(Math.max(x, tip.offsetWidth / 2), r.width - tip.offsetWidth / 2) + "px";
+  tip.hidden = false;
+}
+strip.addEventListener("pointerup", e => { dragging = false; if (e.pointerType !== "mouse") $("stip").hidden = true; });
 strip.addEventListener("keydown", e => { if (e.key === "ArrowRight") seek(t + 15); if (e.key === "ArrowLeft") seek(t - 15); });
 
 // heatmap: per barangay, union of its feeders' outage intervals (global minutes) so overlaps count once
@@ -615,7 +645,7 @@ function render() {
   if (mode === "heat") renderHeat();
   $("brgy").innerHTML = `${hit}<small>/ ${NBRGY} · ${whole} ${tr("whole")}</small>`;
   $("ocount").textContent = active.length;
-  $("log").innerHTML = active.length ? active.map(e => `<button type="button" class="row" data-f="${e.f}"><span class="t"><b>${e.f}</b><em>${fmtDur(m - e.s)}</em></span><span class="bar"><span style="width:${((m - e.s) / (e.e - e.s) * 100).toFixed(1)}%"></span></span><span class="m">${tr("off")} ${fmtHM(e.s)} · ${tr("back")} ${fmtHM(e.e)} · ${fmtDur(e.e - m)} ${tr("left")} · ${FD[e.f].b.length || "?"} brgy</span></button>`).join("")
+  $("log").innerHTML = active.length ? active.map(e => `<button type="button" class="row" data-f="${e.f}"><span class="t"><b>${e.f}</b><em>${fmtDur(m - e.s)}</em></span><span class="bar"><span style="width:${((m - e.s) / (e.e - e.s) * 100).toFixed(1)}%"></span></span><span class="m">${tr("off")} ${fmtHM(e.s)} · ${tr("back")} ${fmtHM(e.e)} · ${fmtDur(e.e - m)} ${tr("left")} · ${FD[e.f].b.length ? FD[e.f].b.length + " brgy" : tr("area unknown")}</span></button>`).join("")
     : `<div class="empty">${m < Math.min(...day.map(e => e.s)) ? tr("All feeders on. Load dropping has not started yet today.") : tr("All feeders restored for today.")}</div>`;
   const al = SUBS.map(a => [a, events.filter(e => SUB_OF(e.f) === a).reduce((s, e) => s + Math.min(Math.max(t - e.gs, 0), e.ge - e.gs), 0) / 60]).sort((x, y) => y[1] - x[1]);
   const amax = Math.max(1, al[0][1]);
@@ -758,6 +788,7 @@ window.addEventListener("resize", () => drawStrip(t));
 // at city-wide zoom, only dropped or selected feeders keep their name tag
 const zoomTags = () => $("map").classList.toggle("lowz", map.getZoom() < 14.75);
 map.on("zoomend", zoomTags); zoomTags();
+map.on("zoomend", maybeHi);
 map.on("zoomend moveend", () => { lastDecl = 0; render(); });
 // open from a shared link, else in a working state: Sep 11 at the evening peak
 const H = new URLSearchParams(location.hash.slice(1));

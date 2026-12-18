@@ -11,7 +11,7 @@ Interactive replay of MORE Power's manual load dropping in Iloilo City, Aug 27 â
 - Live replay: feeders go dark on the clock, with elapsed time per feeder
 - Heatmap: hours each barangay had a feeder dark, for the whole period or up to the playhead
 
-Open `index.html` in a browser. It is a single self-contained file (about 2.7 MB, imagery and Leaflet included) and works offline except for web fonts.
+Open `index.html` in a browser. It is a single self-contained file (about 760 KB, a light satellite image and Leaflet included) and works offline except for web fonts. When you zoom in, or on a high-resolution screen, it loads the full image from `src/base.webp` next to it. If that file can't be reached, the light image stays.
 
 Search for a barangay above the map. The URL hash keeps the time, feeder, barangay and view, so a copied link opens the same state.
 
@@ -24,7 +24,8 @@ Search for a barangay above the map. The URL hash keeps the time, feeder, barang
 | `src/template2.html` | Page source: layout, styles, replay and heatmap code. |
 | `src/events.json` | Outages as `[date, feeder, offline minute, online minute]`. |
 | `src/geo.json` | Barangay boundaries plus feeder coverage and marker positions. |
-| `src/base.webp` | Satellite base image with roads and labels (WebP, quality 75). |
+| `src/base.webp` | Full satellite base image with roads and labels (WebP, quality 75), loaded on demand. |
+| `src/base-small.webp` | The same image at 1/3 size (quality 65), inlined into `index.html`. |
 | `src/leaflet.css`, `src/leaflet.js` | Leaflet 1.9.4 from cdnjs, inlined at build time. |
 | `src/build.py` | Puts the pieces together into `index.html`. |
 | `src/import_workbook.py` | Rebuilds `src/events.json` from the workbook's Combined Data tab. Standard library only. |
@@ -33,6 +34,12 @@ Search for a barangay above the map. The URL hash keeps the time, feeder, barang
 
 ```bash
 python src/build.py
+```
+
+If you replace `src/base.webp`, remake the light copy first (needs Pillow):
+
+```bash
+python -c "from PIL import Image; im = Image.open('src/base.webp'); im.resize((im.width // 3, im.height // 3), Image.LANCZOS).save('src/base-small.webp', 'WEBP', quality=65, method=6)"
 ```
 
 ## Add new outages
