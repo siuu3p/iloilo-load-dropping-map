@@ -88,11 +88,11 @@ button:focus-visible,select:focus-visible,.strip:focus-visible{outline:2px solid
 .legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border-radius:2px}
 .hlegend{align-items:center}
 .ramp{display:inline-grid;gap:2px;min-width:180px}
-.ramp .grad{display:block;width:100%;height:10px;margin:0;border-radius:3px;background:linear-gradient(90deg,#2b1d5c,#7b2a8c,#c8366b,#f26b3a,#fbb33a,#fff27a)}
+.ramp .grad{display:block;width:100%;height:10px;margin:0;border-radius:3px;background:linear-gradient(90deg,#2a1640,#5c1d5e,#9a2350,#d8344f,#ff6f7d,#ffc6cc)}
 .ramp .ticks{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--muted)}
 #topb .arow{grid-template-columns:130px 1fr 48px}
 #topb .arow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#topb .abar>div{background:linear-gradient(90deg,#7b2a8c,#f26b3a,#fff27a)}
+#topb .abar>div{background:linear-gradient(90deg,#5c1d5e,#d8344f,#ffc6cc)}
 /* badge marker */
 .fd .bd{display:none;position:absolute;left:28px;top:21px;transform:translate(-50%,-50%);white-space:nowrap;font:600 10.5px var(--mono);border-radius:999px;overflow:hidden}
 .mk-badge .fd svg,.mk-none .fd{display:none}
@@ -113,7 +113,7 @@ button:focus-visible,select:focus-visible,.strip:focus-visible{outline:2px solid
 .log{display:grid;gap:8px;max-height:300px;overflow:auto}
 .row{display:grid;gap:4px;cursor:pointer;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit}
 .row>span,.bar>span{display:block}
-#q{font:500 12px var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 10px;width:150px}
+#q{font:500 14px var(--body);color:var(--fg);background:var(--panel);border:1px solid #3a4660;border-radius:7px;padding:8px 12px;width:280px;max-width:100%}
 #q:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
 .row .t{display:flex;justify-content:space-between;gap:8px;font-size:13px}
 .row .t b{font-weight:600}
@@ -162,10 +162,24 @@ button:focus-visible,select:focus-visible,.strip:focus-visible{outline:2px solid
 .hide-ss .ss,.hide-tags .fd .tag,.lowz .fd:not(.off):not(.sel) .tag{display:none}
 .lowz .ss{font-size:9px;opacity:.85}
 @media (max-width:1000px){.main{grid-template-columns:1fr}}
+/* crowded badges collapse to a dot; the name stays in the hover title and the Offline list */
+.fd.off.dot .bd{width:11px;height:11px;padding:0;background:#1b1f2b;box-shadow:0 0 0 2px #ff4d5e}
+.fd.off.dot .bd span,.fd.off.dot .bd i{display:none}
+/* scroll hints */
+.fadeY{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.fadeX{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.days{position:relative}
+/* barangay search in the header */
+.find{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.find label{font-size:14px;font-weight:600}
+#qres{margin:4px 0 0;font-size:13px;color:#c4cbd9;min-height:1em}
+#qres b{color:var(--dark);font-family:var(--mono);font-weight:600}
 @media (max-width:560px){.cell{flex-basis:140px}.val{font-size:21px}h1{font-size:24px}#map{height:62vh;min-height:360px}
   button,select,#q,.days button,.mapbar button,.mapbar select{min-height:44px}
   .days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.days button{flex:none}
-  .cell{padding:8px 12px;flex-basis:120px}.val small{display:block;margin:0}}
+  .cell{padding:8px 12px;flex-basis:120px}.val small{display:block;margin:0}
+  #q{width:auto;flex:1 1 220px}
+  .legend{position:static;max-width:none;border-radius:0;background:var(--panel);border-top:1px solid var(--line);padding:8px 12px}}
 </style>
 
 <div class="wrap">
@@ -174,14 +188,16 @@ button:focus-visible,select:focus-visible,.strip:focus-visible{outline:2px solid
     <p class="sub" id="sub">31 feeders · 197 outages · Aug 27 – Sep 15, 2026 · Source: MORE Power’s Facebook posts</p>
     <button type="button" id="upd" data-t="New outage reports · Reload" hidden>New outage reports · Reload</button>
     <p class="lede" id="lede"></p>
+    <div class="find"><label for="q" data-t="Was your barangay hit?">Was your barangay hit?</label><input id="q" type="search" list="bl" placeholder="Find barangay" data-tp="Find barangay" autocomplete="off"><datalist id="bl"></datalist></div>
+    <p id="qres" aria-live="polite"></p>
   </header>
 
   <div class="board">
     <div class="cell"><div class="lab" id="dlab">Date</div><div class="val" id="clock">11:00</div></div>
-    <div class="cell"><div class="lab" data-t="Elapsed since first drop today">Elapsed since first drop today</div><div class="val" id="elapsed">00:00:00</div></div>
+    <div class="cell"><div class="lab" data-t="Elapsed since first drop today">Elapsed since first drop today</div><div class="val" id="elapsed">0m</div></div>
     <div class="cell"><div class="lab" data-t="Feeders dark now">Feeders dark now</div><div class="val red" id="dark">0<small>/ 31</small></div></div>
-    <div class="cell"><div class="lab" data-t="Barangays hit now">Barangays hit now</div><div class="val red" id="brgy">0<small>/ 180</small></div></div>
-    <div class="cell"><div class="lab" data-t="Feeder-hours lost so far">Feeder-hours lost so far</div><div class="val" id="lost">0.0<small>of 437.1</small></div></div>
+    <div class="cell"><div class="lab" data-t="Barangays hit now">Barangays hit now</div><div class="val red" id="brgy">0<small>/ 180 · 0 whole</small></div></div>
+    <div class="cell"><div class="lab" id="lostlab">Feeder-hours lost since Aug 27</div><div class="val" id="lost">0.0<small>/ 437.1</small></div></div>
   </div>
 
   <section class="transport" aria-label="Playback">
@@ -208,14 +224,13 @@ button:focus-visible,select:focus-visible,.strip:focus-visible{outline:2px solid
     <div class="mapbox">
       <div class="mapbar">
         <div class="seg" role="group" aria-label="Map view">
-          <button type="button" data-mode="live" aria-pressed="true">Live</button>
-          <button type="button" data-mode="heat" aria-pressed="false">Heatmap</button>
+          <button type="button" data-mode="live" aria-pressed="true" data-t="Live">Live</button>
+          <button type="button" data-mode="heat" aria-pressed="false" data-t="Heatmap">Heatmap</button>
         </div>
         <select id="hScope" hidden aria-label="Heatmap period"><option value="all" data-t="Whole period">Whole period</option><option value="now" data-t="Up to playhead">Up to playhead</option></select>
-        <input id="q" type="search" list="bl" placeholder="Find barangay" aria-label="Find barangay" data-tp="Find barangay" autocomplete="off"><datalist id="bl"></datalist>
         <span class="grow"></span>
-        <select id="mStyle" aria-label="Feeder marker style"><option value="badge" selected>Badges</option><option value="ring">Rings</option><option value="none">No markers</option></select>
-        <button id="tSS" type="button" aria-pressed="true">Substations</button>
+        <select id="mStyle" aria-label="Feeder marker style"><option value="badge" selected data-t="Badges">Badges</option><option value="ring" data-t="Rings">Rings</option><option value="none" data-t="No markers">No markers</option></select>
+        <button id="tSS" type="button" aria-pressed="true" data-t="Substations">Substations</button>
         <button id="tFit" type="button" title="Reset view" aria-label="Reset view">⤢</button>
       </div>
       <div id="map" class="mk-badge" role="region" aria-label="Satellite map of Iloilo City with feeder outages"></div>
@@ -240,38 +255,38 @@ button:focus-visible,select:focus-visible,.strip:focus-visible{outline:2px solid
   </div>
 
   <section class="about" aria-labelledby="abouth">
-    <h2 id="abouth">About the data</h2>
+    <h2 id="abouth" data-t="About the data">About the data</h2>
     <div class="agrid">
       <div>
-        <h3>Outage times</h3>
-        <p>From MORE Power’s manual load dropping posts on its official Facebook page, logged in the workbook’s Combined Data tab.</p>
+        <h3 data-t="Outage times">Outage times</h3>
+        <p data-t="From MORE Power’s manual load dropping posts on its official Facebook page, logged in the workbook’s Combined Data tab.">From MORE Power’s manual load dropping posts on its official Facebook page, logged in the workbook’s Combined Data tab.</p>
         <ul>
-          <li>Molo F3 on Aug 27 is listed as 3:21 AM. The day’s tab and its 1h 53m duration say 3:21 PM, so the replay uses 3:21 PM.</li>
-          <li>No posts were logged for Sep 6, 12 and 13.</li>
+          <li data-t="Molo F3 on Aug 27 is listed as 3:21 AM. The day’s tab and its 1h 53m duration say 3:21 PM, so the replay uses 3:21 PM.">Molo F3 on Aug 27 is listed as 3:21 AM. The day’s tab and its 1h 53m duration say 3:21 PM, so the replay uses 3:21 PM.</li>
+          <li data-t="No posts were logged for Sep 6, 12 and 13.">No posts were logged for Sep 6, 12 and 13.</li>
         </ul>
       </div>
       <div>
-        <h3>Feeder coverage</h3>
-        <p>24 feeders use MORE Power’s feeder coverage graphics from its Facebook page (Aug 2025, updated Apr 2026).</p>
+        <h3 data-t="Feeder coverage">Feeder coverage</h3>
+        <p data-t="24 feeders use MORE Power’s feeder coverage graphics from its Facebook page (Aug 2025, updated Apr 2026).">24 feeders use MORE Power’s feeder coverage graphics from its Facebook page (Aug 2025, updated Apr 2026).</p>
         <ul>
-          <li>Mandurriao F1, Megaworld F1 and Mobile F5 use older notices.</li>
-          <li>No list found for Diversion F2, Megaworld F2, Mobile F4 or Mandurriao F3. These show as a dashed ring.</li>
-          <li>Most lists cover only part of a barangay. Feeders were reshuffled in 2024–2025.</li>
+          <li data-t="Mandurriao F1, Megaworld F1 and Mobile F5 use older notices.">Mandurriao F1, Megaworld F1 and Mobile F5 use older notices.</li>
+          <li data-t="No list found for Diversion F2, Megaworld F2, Mobile F4 or Mandurriao F3. These show as a dashed ring.">No list found for Diversion F2, Megaworld F2, Mobile F4 or Mandurriao F3. These show as a dashed ring.</li>
+          <li data-t="Most lists cover only part of a barangay. Feeders were reshuffled in 2024–2025.">Most lists cover only part of a barangay. Feeders were reshuffled in 2024–2025.</li>
         </ul>
       </div>
       <div>
-        <h3>Heatmap</h3>
-        <p>Hours a barangay had at least one of its feeders dark. If two of its feeders were down at once, that time counts once.</p>
-        <p>Because coverage is often partial, these hours are an upper estimate for any one household.</p>
-        <p><button type="button" class="linkbtn" id="csv">Download hours per barangay (CSV)</button></p>
+        <h3 data-t="Heatmap">Heatmap</h3>
+        <p data-t="Hours a barangay had at least one of its feeders dark. If two of its feeders were down at once, that time counts once.">Hours a barangay had at least one of its feeders dark. If two of its feeders were down at once, that time counts once.</p>
+        <p data-t="Because coverage is often partial, these hours are an upper estimate for any one household.">Because coverage is often partial, these hours are an upper estimate for any one household.</p>
+        <p><button type="button" class="linkbtn" id="csv" data-t="Download hours per barangay (CSV)">Download hours per barangay (CSV)</button></p>
       </div>
       <div>
-        <h3>Map and locations</h3>
+        <h3 data-t="Map and locations">Map and locations</h3>
         <ul>
           <li>Imagery: Sentinel-2 cloudless 2024 by EOX, from Copernicus data (CC BY-NC-SA 4.0).</li>
           <li>Roads and place names: Esri.</li>
           <li>Barangay boundaries: PSA/NAMRIA.</li>
-          <li>Substations: OpenStreetMap. Arevalo (So-oc) and the Mobile unit (placed at Mandurriao) are approximate.</li>
+          <li data-t="Substations: OpenStreetMap. Arevalo (So-oc) and the Mobile unit (placed at Mandurriao) are approximate.">Substations: OpenStreetMap. Arevalo (So-oc) and the Mobile unit (placed at Mandurriao) are approximate.</li>
         </ul>
       </div>
     </div>
@@ -288,7 +303,11 @@ const T0 = 660, W = 720;
 // Volunteer feed: a Google Sheet published to the web as CSV (File > Share > Publish to web).
 // Columns by header name: Date, Feeder, Time off, Time on. Empty string = built-in data only.
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSTSobvOVfQ2hkUQ4QT9n3iHHGDYZrqzCkfrtp-ihkWOLR85NoIXy9kaE26abKFEGcz_2RiAaXeAtNZ/pub?gid=1990448687&single=true&output=csv";
-const sheetText = await getSheet();
+// Never wait on the network: draw from the built-in data plus the last Sheet copy this browser saw,
+// then fetch the Sheet in the background (see the end of this script).
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let sheetText = lsGet("sheet") || "";
 const EV = mergeSheet([["2026-08-27","Molo Feeder 3",921,1034],["2026-08-27","Arevalo Feeder 2",938,1051],["2026-08-27","Megaworld Feeder 6",1033,1152],["2026-08-27","Jaro Feeder 2",1051,1170],["2026-08-27","La Paz Feeder 4",1151,1171],["2026-08-27","Mandurriao Feeder 3",1100,1225],["2026-08-28","Jaro Feeder 1",1093,1132],["2026-08-28","Megaworld Feeder 2",1093,1132],["2026-08-29","La Paz Feeder 2",1089,1114],["2026-08-29","La Paz Feeder 4",1089,1114],["2026-08-29","Arevalo Feeder 1",1057,1147],["2026-08-29","La Paz Feeder 1",1058,1148],["2026-08-29","Diversion Feeder 3",1056,1182],["2026-08-29","La Paz Feeder 3",1113,1210],["2026-08-29","Mandurriao Feeder 1",1114,1210],["2026-08-29","Mandurriao Feeder 4",1171,1295],["2026-08-29","Megaworld Feeder 3",1292,1311],["2026-08-29","Molo Feeder 1",1295,1311],["2026-08-30","Megaworld Feeder 2",1069,1155],["2026-08-30","Megaworld Feeder 6",1070,1158],["2026-08-30","Diversion Feeder 1",1071,1188],["2026-08-30","La Paz Feeder 2",1100,1196],["2026-08-30","Diversion Feeder 3",1101,1216],["2026-08-30","Molo Feeder 2",1155,1245],["2026-08-30","La Paz Feeder 3",1188,1245],["2026-08-30","Molo Feeder 3",1216,1269],["2026-08-31","La Paz Feeder 1",1069,1173],["2026-08-31","Arevalo Feeder 2",1070,1173],["2026-08-31","Diversion Feeder 2",1070,1176],["2026-08-31","La Paz Feeder 4",1050,1205],["2026-08-31","Mobile Feeder 2",1093,1254],["2026-08-31","Jaro Feeder 1",1092,1257],["2026-08-31","Jaro Feeder 2",1169,1336],["2026-08-31","Arevalo Feeder 1",1172,1337],["2026-08-31","Mobile Feeder 3",1175,1344],["2026-08-31","Megaworld Feeder 3",1255,1344],["2026-08-31","La Paz Feeder 5",1255,1351],["2026-08-31","Molo Feeder 1",1253,1352],["2026-08-31","Molo Feeder 5",1253,1352],["2026-08-31","Mobile Feeder 4",1169,1356],["2026-09-01","Molo Feeder 2",800,908],["2026-09-01","Diversion Feeder 1",850,1028],["2026-09-01","Megaworld Feeder 3",850,1028],["2026-09-01","La Paz Feeder 2",908,1080],["2026-09-01","La Paz Feeder 7",942,1119],["2026-09-01","Diversion Feeder 3",1027,1199],["2026-09-01","Megaworld Feeder 6",1078,1239],["2026-09-01","Molo Feeder 5",1078,1242],["2026-09-01","Mobile Feeder 5",1080,1253],["2026-09-01","Megaworld Feeder 2",1118,1276],["2026-09-01","Megaworld Feeder 4",1252,1318],["2026-09-01","Arevalo Feeder 2",1199,1323],["2026-09-01","La Paz Feeder 4",1198,1344],["2026-09-02","Molo Feeder 3",793,953],["2026-09-02","Jaro Feeder 2",793,953],["2026-09-02","La Paz Feeder 3",793,954],["2026-09-02","La Paz Feeder 1",847,1022],["2026-09-02","Molo Feeder 1",903,1074],["2026-09-02","Jaro Feeder 1",983,1074],["2026-09-02","Diversion Feeder 2",952,1141],["2026-09-02","Megaworld Feeder 1",952,1141],["2026-09-02","Mobile Feeder 3",985,1160],["2026-09-02","Molo Feeder 2",1082,1187],["2026-09-02","Arevalo Feeder 1",1021,1204],["2026-09-02","Megaworld Feeder 6",1073,1264],["2026-09-02","La Paz Feeder 5",1141,1267],["2026-09-02","Diversion Feeder 3",1141,1299],["2026-09-02","Mobile Feeder 4",1141,1333],["2026-09-02","Megaworld Feeder 3",1187,1333],["2026-09-03","La Paz Feeder 2",675,807],["2026-09-03","La Paz Feeder 7",675,808],["2026-09-03","Mobile Feeder 5",802,917],["2026-09-03","Mobile Feeder 2",802,974],["2026-09-03","Mobile Feeder 3",802,974],["2026-09-03","Mobile Feeder 4",802,974],["2026-09-03","Jaro Feeder 1",972,1042],["2026-09-03","Molo Feeder 3",972,1043],["2026-09-03","Diversion Feeder 2",959,1137],["2026-09-03","Diversion Feeder 1",971,1137],["2026-09-03","Diversion Feeder 3",971,1138],["2026-09-03","Arevalo Feeder 2",1054,1193],["2026-09-03","Jaro Feeder 2",1072,1235],["2026-09-03","La Paz Feeder 4",1136,1271],["2026-09-03","La Paz Feeder 5",1137,1271],["2026-09-03","La Paz Feeder 1",1136,1281],["2026-09-03","Megaworld Feeder 6",1136,1299],["2026-09-03","Arevalo Feeder 1",1282,1300],["2026-09-04","La Paz Feeder 1",798,972],["2026-09-04","Diversion Feeder 1",799,973],["2026-09-04","Megaworld Feeder 6",799,973],["2026-09-04","Arevalo Feeder 2",799,974],["2026-09-04","La Paz Feeder 3",971,1095],["2026-09-04","La Paz Feeder 4",971,1146],["2026-09-04","Diversion Feeder 2",972,1146],["2026-09-04","Megaworld Feeder 2",972,1149],["2026-09-04","La Paz Feeder 2",1075,1156],["2026-09-04","Arevalo Feeder 1",1076,1158],["2026-09-04","Megaworld Feeder 3",1094,1169],["2026-09-04","La Paz Feeder 5",1144,1197],["2026-09-04","Mobile Feeder 3",1145,1201],["2026-09-04","Diversion Feeder 3",1145,1258],["2026-09-05","Mobile Feeder 3",1087,1148],["2026-09-05","Diversion Feeder 3",1088,1169],["2026-09-05","Arevalo Feeder 2",1090,1181],["2026-09-05","La Paz Feeder 2",1089,1189],["2026-09-05","Jaro Feeder 1",1144,1189],["2026-09-07","Mobile Feeder 5",814,988],["2026-09-07","Megaworld Feeder 6",814,988],["2026-09-07","La Paz Feeder 7",901,1079],["2026-09-07","Jaro Feeder 2",901,1080],["2026-09-07","Molo Feeder 3",987,1156],["2026-09-07","La Paz Feeder 1",987,1157],["2026-09-07","La Paz Feeder 3",1078,1205],["2026-09-07","Arevalo Feeder 1",1091,1212],["2026-09-07","Megaworld Feeder 3",1091,1220],["2026-09-07","La Paz Feeder 4",1078,1251],["2026-09-07","Diversion Feeder 1",1092,1270],["2026-09-07","Diversion Feeder 4",1154,1293],["2026-09-07","La Paz Feeder 5",1156,1300],["2026-09-08","Diversion Feeder 3",800,965],["2026-09-08","Jaro Feeder 1",801,965],["2026-09-08","Megaworld Feeder 3",904,1081],["2026-09-08","Arevalo Feeder 1",904,1081],["2026-09-08","Molo Feeder 5",963,1145],["2026-09-08","Mobile Feeder 3",964,1145],["2026-09-08","La Paz Feeder 2",964,1145],["2026-09-08","La Paz Feeder 1",989,1146],["2026-09-08","Arevalo Feeder 2",1032,1184],["2026-09-08","Mobile Feeder 5",1080,1256],["2026-09-08","Megaworld Feeder 6",1080,1257],["2026-09-08","Jaro Feeder 2",1143,1280],["2026-09-08","Diversion Feeder 1",1144,1298],["2026-09-08","La Paz Feeder 5",1254,1318],["2026-09-08","Molo Feeder 1",1255,1318],["2026-09-08","Molo Feeder 3",1255,1318],["2026-09-08","Mobile Feeder 4",1140,1326],["2026-09-09","Molo Feeder 3",798,978],["2026-09-09","La Paz Feeder 7",800,978],["2026-09-09","Arevalo Feeder 1",802,982],["2026-09-09","Megaworld Feeder 3",922,1098],["2026-09-09","Diversion Feeder 1",929,1099],["2026-09-09","La Paz Feeder 3",939,1098],["2026-09-09","Molo Feeder 4",975,1153],["2026-09-09","La Paz Feeder 5",977,1153],["2026-09-09","Jaro Feeder 2",1048,1160],["2026-09-09","Megaworld Feeder 6",1057,1179],["2026-09-09","La Paz Feeder 1",1095,1231],["2026-09-09","Diversion Feeder 4",1097,1251],["2026-09-09","La Paz Feeder 2",1152,1260],["2026-09-09","Megaworld Feeder 2",1095,1272],["2026-09-09","Megaworld Feeder 4",1152,1272],["2026-09-10","Diversion Feeder 2",882,1064],["2026-09-10","La Paz Feeder 1",931,1090],["2026-09-10","Diversion Feeder 1",950,1088],["2026-09-10","Jaro Feeder 1",950,1089],["2026-09-10","La Paz Feeder 7",953,1091],["2026-09-10","Diversion Feeder 3",1063,1145],["2026-09-10","Molo Feeder 3",1086,1164],["2026-09-10","La Paz Feeder 5",1087,1207],["2026-09-10","Mobile Feeder 3",1088,1214],["2026-09-10","Megaworld Feeder 6",1087,1234],["2026-09-11","La Paz Feeder 3",799,956],["2026-09-11","Megaworld Feeder 3",799,972],["2026-09-11","Molo Feeder 3",811,972],["2026-09-11","Diversion Feeder 3",843,1018],["2026-09-11","La Paz Feeder 1",902,1083],["2026-09-11","Megaworld Feeder 6",970,1151],["2026-09-11","La Paz Feeder 5",971,1150],["2026-09-11","La Paz Feeder 2",1017,1164],["2026-09-11","Megaworld Feeder 2",1018,1166],["2026-09-11","Jaro Feeder 1",1082,1187],["2026-09-11","Jaro Feeder 2",1082,1187],["2026-09-11","Molo Feeder 4",1149,1180],["2026-09-11","Molo Feeder 5",1149,1226],["2026-09-11","Diversion Feeder 4",1149,1265],["2026-09-11","Diversion Feeder 1",1149,1303],["2026-09-11","Arevalo Feeder 1",1136,1304],["2026-09-11","Mobile Feeder 3",1180,1314],["2026-09-14","La Paz Feeder 3",816,873],["2026-09-14","Jaro Feeder 2",816,959],["2026-09-14","Diversion Feeder 2",868,961],["2026-09-14","Megaworld Feeder 3",868,1045],["2026-09-14","Megaworld Feeder 6",868,1045],["2026-09-14","Mobile Feeder 3",915,1094],["2026-09-14","La Paz Feeder 1",1044,1151],["2026-09-14","Diversion Feeder 1",1092,1200],["2026-09-14","Arevalo Feeder 1",1093,1200],["2026-09-14","Diversion Feeder 3",1111,1200],["2026-09-15","La Paz Feeder 3",789,961],["2026-09-15","Arevalo Feeder 2",789,962],["2026-09-15","Molo Feeder 4",791,962],["2026-09-15","Mobile Feeder 4",840,1013],["2026-09-15","La Paz Feeder 2",958,1132],["2026-09-15","Mandurriao Feeder 4",960,1129],["2026-09-15","Arevalo Feeder 1",1013,1145],["2026-09-15","Jaro Feeder 1",1132,1156],["2026-09-15","Megaworld Feeder 2",1133,1157]], sheetText);
 async function getSheet() {
   if (!SHEET_CSV) return "";
@@ -343,7 +362,6 @@ function mergeSheet(baked, text) {
   }
   return [...out.values()];
 }
-if (SHEET_CSV) setInterval(async () => { const s = await getSheet(); if (s && s !== sheetText) $("upd").hidden = false; }, 5 * 60000);
 document.getElementById("upd").onclick = () => location.reload();
 const DAYS = [...new Set(EV.map(e => e[0]))].sort();
 const TOTAL = DAYS.length * W;
@@ -411,6 +429,30 @@ const HIL = {
   "feeders": "feeder",
   "outages": "brownout",
   "Source: MORE Power’s Facebook posts": "Halin sa: mga post sang MORE Power sa Facebook",
+  "Was your barangay hit?": "Naapektuhan bala ang inyo barangay?",
+  "Feeder-hours lost since": "Feeder-hours nga nadula halin",
+  "Play": "I-play", "Pause": "I-pause",
+  "Live": "Subong", "Heatmap": "Heatmap",
+  "Badges": "Badge", "Rings": "Bilog", "No markers": "Wala marker",
+  "Substations": "Substation",
+  "Peak": "Pinakataas",
+  "off": "patay", "left": "nabilin",
+  "Average": "Promedyo", "h total": "ka oras tanan", "substation": "substation",
+  "Download hours per barangay (CSV)": "I-download ang oras kada barangay (CSV)",
+  "About the data": "Nahanungod sa datos",
+  "Outage times": "Oras sang brownout",
+  "Feeder coverage": "Sakop sang feeder",
+  "Map and locations": "Mapa kag lokasyon",
+  "From MORE Power’s manual load dropping posts on its official Facebook page, logged in the workbook’s Combined Data tab.": "Halin sa mga post sang MORE Power parte sa manual load dropping sa iya opisyal nga Facebook page, nga ginlista sa Combined Data tab sang workbook.",
+  "Molo F3 on Aug 27 is listed as 3:21 AM. The day’s tab and its 1h 53m duration say 3:21 PM, so the replay uses 3:21 PM.": "Ang Molo F3 sang Aug 27 nakalista nga 3:21 AM. Ang tab sang amo nga adlaw kag ang iya 1h 53m nga kadugayon nagasiling 3:21 PM, gani 3:21 PM ang ginagamit sang replay.",
+  "No posts were logged for Sep 6, 12 and 13.": "Wala sang post nga nalista para sa Sep 6, 12 kag 13.",
+  "24 feeders use MORE Power’s feeder coverage graphics from its Facebook page (Aug 2025, updated Apr 2026).": "24 ka feeder ang nagagamit sang feeder coverage graphics sang MORE Power halin sa iya Facebook page (Aug 2025, gin-update sang Apr 2026).",
+  "Mandurriao F1, Megaworld F1 and Mobile F5 use older notices.": "Ang Mandurriao F1, Megaworld F1 kag Mobile F5 nagagamit sang daan nga mga abiso.",
+  "No list found for Diversion F2, Megaworld F2, Mobile F4 or Mandurriao F3. These show as a dashed ring.": "Wala sang listahan nga nakit-an para sa Diversion F2, Megaworld F2, Mobile F4 ukon Mandurriao F3. Ginapakita ini nga dashed ring.",
+  "Most lists cover only part of a barangay. Feeders were reshuffled in 2024–2025.": "Ang kalabanan nga listahan bahin lang sang barangay ang ginasakop. Gin-ilis-ilis ang mga feeder sang 2024–2025.",
+  "Hours a barangay had at least one of its feeders dark. If two of its feeders were down at once, that time counts once.": "Oras nga may bisan isa ka feeder sang barangay nga wala kuryente. Kon duha ka feeder ang dungan nga wala, isa lang ka beses ginaisip ina nga oras.",
+  "Because coverage is often partial, these hours are an upper estimate for any one household.": "Tungod kay kalabanan bahin lang ang sakop, ini nga oras amo ang pinakataas nga taya para sa bisan diin nga balay.",
+  "Substations: OpenStreetMap. Arevalo (So-oc) and the Mobile unit (placed at Mandurriao) are approximate.": "Substation: OpenStreetMap. Ang Arevalo (So-oc) kag ang Mobile unit (ginbutang sa Mandurriao) tantya lang.",
 };
 let lang = "en";
 const tr = s => lang === "hil" && HIL[s] || s;
@@ -440,7 +482,7 @@ function brgyTip(n) {
 const ssLayer = L.layerGroup().addTo(map);
 for (const [k, v] of Object.entries(SS)) {
   if (k === "Mobile") continue; // shares the Mandurriao site
-  L.marker([v[0], v[1]], {icon: L.divIcon({className: "", html: `<span class="ss">⚡ ${k}${k === "Mandurriao" ? " + Mobile" : ""}</span>`, iconSize: [0, 0]}), keyboard: false, interactive: true})
+  L.marker([v[0], v[1]], {icon: L.divIcon({className: "", html: `<span class="ss">⚡ ${k}${k === "Mandurriao" ? " + Mobile" : ""}</span>`, iconSize: [0, 0]}), keyboard: false, interactive: true, zIndexOffset: -5000})
     .bindTooltip(`<b>${k} substation</b>${k === "Mandurriao" ? "<br>Mobile substation assumed here" : ""}<br><span style="color:#8a94a8">${v[2]} · ${v[3]} confidence</span>`).addTo(ssLayer);
 }
 // feeders
@@ -465,7 +507,7 @@ DAYS.forEach((d, i) => { const b = document.createElement("button"); b.type = "b
 const strip = $("strip"), BK = 5, NB = TOTAL / BK, conc = new Array(NB).fill(0);
 for (const e of events) for (let b = Math.floor(e.gs / BK); b < Math.ceil(e.ge / BK); b++) conc[b]++;
 const maxC = Math.max(...conc), pk = conc.indexOf(maxC);
-$("peak").textContent = `Peak ${maxC} · ${fmtShort(DAYS[Math.floor(pk * BK / W)])} ${fmtHM(T0 + (pk * BK) % W)}`;
+const setPeak = () => $("peak").textContent = `${tr("Peak")} ${maxC} · ${fmtShort(DAYS[Math.floor(pk * BK / W)])} ${fmtHM(T0 + (pk * BK) % W)}`;
 function drawStrip(t) {
   const dpr = window.devicePixelRatio || 1, w = strip.clientWidth, h = strip.clientHeight;
   if (!w) return;
@@ -493,7 +535,7 @@ for (const n in SERVED) {
 }
 const heatHours = (n, upTo = heatScope === "all" ? TOTAL : t) => (BINT[n] || []).reduce((a, [s, e]) => a + Math.max(0, Math.min(e, upTo) - s), 0) / 60;
 const HMAX = Math.max(...Object.keys(BINT).map(n => heatHours(n, TOTAL)));
-const RAMP = [[43,29,92],[123,42,140],[200,54,107],[242,107,58],[251,179,58],[255,242,122]];
+const RAMP = [[42,22,64],[92,29,94],[154,35,80],[216,52,79],[255,111,125],[255,198,204]]; // no yellow: yellow means power on in Live
 const rampColor = v => { v = Math.min(1, Math.max(0, v)) * (RAMP.length - 1); const i = Math.min(RAMP.length - 2, Math.floor(v)), f = v - i; return "rgb(" + RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * f)).join(",") + ")"; };
 let mode = "live", heatScope = "all";
 const scopeLabel = () => heatScope === "all" ? RANGE : tr("up to") + " " + fmtShort(DAYS[Math.min(DAYS.length - 1, Math.floor(t / W))]) + " " + fmtHM(T0 + t % W);
@@ -523,24 +565,25 @@ function setMode(v) {
 }
 document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); setMode(b.dataset.mode); });
 $("hScope").onchange = e => { heatScope = e.target.value; for (const n in brgyState) delete brgyState[n]; render(); };
-$("mStyle").onchange = e => { $("map").classList.toggle("mk-badge", e.target.value === "badge"); $("map").classList.toggle("mk-none", e.target.value === "none"); };
+$("mStyle").onchange = e => { $("map").classList.toggle("mk-badge", e.target.value === "badge"); $("map").classList.toggle("mk-none", e.target.value === "none"); lastDecl = 0; render(); };
 
 // state + render
 let t = 0, playing = false, speed = 15, last = 0, selected = null, pick = null, curOff = new Map();
 const totalHours = events.reduce((s, e) => s + (e.e - e.s), 0) / 60;
 const brgyState = {};
+let lastDi = -1, lastDecl = 0, declKey = "";
 function render() {
   const di = Math.min(DAYS.length - 1, Math.floor(t / W)), m = T0 + (t - di * W), day = byDay[di];
   $("dlab").textContent = fmtDate(DAYS[di]);
   $("clock").textContent = fmtHM(m);
   const started = day.filter(e => e.s <= m);
-  if (started.length) { const s = Math.round((m - Math.min(...started.map(e => e.s))) * 60); $("elapsed").textContent = [s / 3600, s / 60 % 60, s % 60].map(v => String(Math.floor(v)).padStart(2, "0")).join(":"); }
+  if (started.length) $("elapsed").textContent = fmtDur(m - Math.min(...started.map(e => e.s)));
   else $("elapsed").textContent = tr("not started");
   const active = day.filter(e => e.s <= m && m < e.e).sort((a, b) => a.s - b.s);
   curOff = new Map(active.map(e => [e.f, e]));
   $("dark").innerHTML = `${active.length}<small>/ ${FEEDERS.length}</small>`;
   const lost = events.reduce((s, e) => s + Math.min(Math.max(t - e.gs, 0), e.ge - e.gs), 0) / 60;
-  $("lost").innerHTML = `${lost.toFixed(1)}<small>of ${totalHours.toFixed(1)}</small>`;
+  $("lost").innerHTML = `${lost.toFixed(1)}<small>/ ${totalHours.toFixed(1)}</small>`;
   // feeders
   for (const f of FEEDERS) {
     const el = nodes[f].getElement(); if (!el) continue;
@@ -570,15 +613,18 @@ function render() {
     if (sel) layers[n].bringToFront();
   }
   if (mode === "heat") renderHeat();
-  $("brgy").innerHTML = `${hit}<small>${whole} ${tr("whole")}</small>`;
+  $("brgy").innerHTML = `${hit}<small>/ ${NBRGY} · ${whole} ${tr("whole")}</small>`;
   $("ocount").textContent = active.length;
-  $("log").innerHTML = active.length ? active.map(e => `<button type="button" class="row" data-f="${e.f}"><span class="t"><b>${e.f}</b><em>${fmtDur(m - e.s)}</em></span><span class="bar"><span style="width:${((m - e.s) / (e.e - e.s) * 100).toFixed(1)}%"></span></span><span class="m">off ${fmtHM(e.s)} · back ${fmtHM(e.e)} · ${fmtDur(e.e - m)} left · ${FD[e.f].b.length || "?"} brgy</span></button>`).join("")
+  $("log").innerHTML = active.length ? active.map(e => `<button type="button" class="row" data-f="${e.f}"><span class="t"><b>${e.f}</b><em>${fmtDur(m - e.s)}</em></span><span class="bar"><span style="width:${((m - e.s) / (e.e - e.s) * 100).toFixed(1)}%"></span></span><span class="m">${tr("off")} ${fmtHM(e.s)} · ${tr("back")} ${fmtHM(e.e)} · ${fmtDur(e.e - m)} ${tr("left")} · ${FD[e.f].b.length || "?"} brgy</span></button>`).join("")
     : `<div class="empty">${m < Math.min(...day.map(e => e.s)) ? tr("All feeders on. Load dropping has not started yet today.") : tr("All feeders restored for today.")}</div>`;
   const al = SUBS.map(a => [a, events.filter(e => SUB_OF(e.f) === a).reduce((s, e) => s + Math.min(Math.max(t - e.gs, 0), e.ge - e.gs), 0) / 60]).sort((x, y) => y[1] - x[1]);
   const amax = Math.max(1, al[0][1]);
   $("areas").innerHTML = al.map(([a, h]) => `<div class="arow"><span>${a}</span><div class="abar"><div style="width:${(h / amax * 100).toFixed(1)}%"></div></div><span class="n">${h.toFixed(1)}h</span></div>`).join("");
   chips.forEach((c, i) => c.setAttribute("aria-pressed", i === di));
+  if (di !== lastDi) { lastDi = di; const c = chips[di], d = $("days"); if (c.offsetLeft < d.scrollLeft || c.offsetLeft + c.offsetWidth > d.scrollLeft + d.clientWidth) d.scrollLeft = c.offsetLeft - 8; }
   if (selected) renderDetail(di, m);
+  fades();
+  declutter();
   drawStrip(t);
   saveHash();
 }
@@ -595,15 +641,22 @@ function saveHash() {
 const BNAMES = Object.keys(layers).sort();
 $("bl").innerHTML = BNAMES.map(n => `<option value="${n}">`).join("");
 function pickBrgy(n) {
-  pick = n; for (const k in brgyState) delete brgyState[k];
+  pick = n; for (const k in brgyState) delete brgyState[k]; showResult();
   render();
   if (n) { map.fitBounds(layers[n].getBounds(), {maxZoom: 15}); layers[n].openTooltip(); }
+}
+const NBRGY = BNAMES.length;
+// one-line answer under the search box
+function showResult() {
+  const n = pick, s = SERVED[n] || [];
+  $("qres").innerHTML = !n ? "" : s.length ? `<span>${n}:</span> <b>${heatHours(n, TOTAL).toFixed(1)}</b> ${tr("h without power")}, ${RANGE} · ${s.map(x => shortName(x.f)).join(", ")}` : `${n}: ${tr("No feeder listing found")}`;
 }
 $("q").addEventListener("change", e => {
   const v = e.target.value.trim().toLowerCase();
   const n = BNAMES.find(x => x.toLowerCase() === v) || (v && BNAMES.find(x => x.toLowerCase().includes(v)));
   if (n) e.target.value = n;
   pickBrgy(n || null);
+  if (n && $("map").getBoundingClientRect().top > innerHeight * 0.6) $("map").scrollIntoView({behavior: "smooth", block: "center"});
 });
 // subtitle from the data, so a re-import keeps it current
 const setSub = () => $("sub").textContent = `${FEEDERS.length} ${tr("feeders")} · ${events.length} ${tr("outages")} · ${RANGE}, ${DAYS[0].slice(0, 4)} · ${tr("Source: MORE Power’s Facebook posts")}`;
@@ -625,7 +678,10 @@ function setLang(l) {
   document.querySelectorAll("[data-tp]").forEach(el => el.placeholder = tr(el.dataset.tp));
   $("lang").textContent = lang === "hil" ? "English" : "Hiligaynon"; $("lang").lang = lang === "hil" ? "en" : "hil";
   for (const n in brgyState) delete brgyState[n];
-  setSub(); setLede(); render();
+  setSub(); setLede(); setPeak(); showResult();
+  $("lostlab").textContent = tr("Feeder-hours lost since") + " " + fmtShort(DAYS[0]);
+  $("play").textContent = playing ? "❚❚ " + tr("Pause") : "▶ " + tr("Play");
+  render();
 }
 $("lang").onclick = () => setLang(lang === "hil" ? "en" : "hil");
 // CSV of whole-period hours per barangay
@@ -648,11 +704,41 @@ function renderDetail(di, m) {
   const v = FD[selected], list = events.filter(e => e.f === selected), hrs = list.reduce((s, e) => s + e.e - e.s, 0) / 60;
   const cur = list.find(e => e.di === di && e.s <= m && m < e.e);
   const br = v.b.map(b => b.endsWith("*") ? `<b>${b.slice(0, -1)}</b>` : b).join(", ");
-  $("detail").innerHTML = `<h2>${selected} <span>${SUB_OF(selected)} substation</span></h2>
-  <dl class="kv"><dt>${tr("Status")}</dt><dd style="color:${cur ? "var(--dark)" : "var(--lit)"}">${cur ? tr("Dark for") + " " + fmtDur(m - cur.s) + " · " + tr("back") + " " + fmtHM(cur.e) : tr("Online")}</dd><dt>${tr("Outages")}</dt><dd>${list.length} · ${hrs.toFixed(1)} h total</dd><dt>Average</dt><dd>${list.length ? fmtDur(hrs * 60 / list.length) : "—"}</dd></dl>
+  $("detail").innerHTML = `<h2>${selected} <span>${SUB_OF(selected)} ${tr("substation")}</span></h2>
+  <dl class="kv"><dt>${tr("Status")}</dt><dd style="color:${cur ? "var(--dark)" : "var(--lit)"}">${cur ? tr("Dark for") + " " + fmtDur(m - cur.s) + " · " + tr("back") + " " + fmtHM(cur.e) : tr("Online")}</dd><dt>${tr("Outages")}</dt><dd>${list.length} · ${hrs.toFixed(1)} ${tr("h total")}</dd><dt>${tr("Average")}</dt><dd>${list.length ? fmtDur(hrs * 60 / list.length) : "—"}</dd></dl>
   <span class="conf ${v.c}">${tr(CONF[v.c])}</span>${v.d ? ` <span style="font-size:11px;color:var(--muted)">${v.d}</span>` : ""}
   <div class="brgys">${v.b.length ? `<span style="color:var(--muted)">${tr("Serves (<b>bold</b> = whole barangay):")}</span> ${br}` : tr("Service area not published in the sources found.")}</div>
   <ul>${list.map(e => `<li class="${e === cur ? "now" : ""}">${fmtShort(e.d).padEnd(7)} ${fmtHM(e.s)}–${fmtHM(e.e)} · ${fmtDur(e.e - e.s)}</li>`).join("")}</ul>`;
+}
+// fade the edge of a list that has more to scroll
+function fade(el, x) {
+  if (!el) return;
+  const more = x ? el.scrollLeft + el.clientWidth < el.scrollWidth - 2 : el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+  el.classList.toggle(x ? "fadeX" : "fadeY", more);
+}
+function fades() { fade($("log")); fade($("days"), true); fade(document.querySelector("#detail ul")); fade(document.querySelector("#detail .brgys")); }
+$("log").addEventListener("scroll", () => fade($("log")), {passive: true});
+$("days").addEventListener("scroll", () => fade($("days"), true), {passive: true});
+$("detail").addEventListener("scroll", e => fade(e.target), {passive: true, capture: true});
+// overlapping outage badges: the selected one and the longest running keep their label, the rest become dots
+function declutter(force) {
+  if (!$("map").classList.contains("mk-badge")) return;
+  const list = FEEDERS.filter(f => curOff.has(f)).sort((a, b) => (b === selected) - (a === selected) || curOff.get(a).s - curOff.get(b).s);
+  const key = list.join() + selected;
+  const now = performance.now();
+  if (!force && key === declKey && now - lastDecl < 800) return;
+  declKey = key; lastDecl = now;
+  for (const f of FEEDERS) nodes[f].getElement()?.classList.remove("dot");
+  const placed = [];
+  for (const f of list) {
+    const el = nodes[f].getElement(); if (!el) continue;
+    const r = el.querySelector(".bd").getBoundingClientRect();
+    const dot = placed.some(p => r.left < p.right + 3 && r.right > p.left - 3 && r.top < p.bottom + 3 && r.bottom > p.top - 3);
+    if (dot) el.classList.add("dot"); else placed.push(r);
+    // labels draw above dots, and the selected one above all
+    const z = dot ? 0 : f === selected ? 3000 : 2000;
+    if (nodes[f].options.zIndexOffset !== z) nodes[f].setZIndexOffset(z);
+  }
 }
 function seek(v) { t = Math.min(TOTAL - 0.01, Math.max(0, v)); render(); }
 function tick(ts) {
@@ -662,7 +748,7 @@ function tick(ts) {
   if (t >= TOTAL - 0.01) { t = TOTAL - 0.01; setPlay(false); }
   render(); requestAnimationFrame(tick);
 }
-function setPlay(p) { playing = p; last = 0; $("play").textContent = p ? "❚❚ Pause" : "▶ Play"; if (p) { if (t >= TOTAL - 0.02) t = 0; requestAnimationFrame(tick); } }
+function setPlay(p) { playing = p; last = 0; $("play").textContent = p ? "❚❚ " + tr("Pause") : "▶ " + tr("Play"); if (p) { if (t >= TOTAL - 0.02) t = 0; requestAnimationFrame(tick); } }
 $("play").onclick = () => setPlay(!playing);
 $("back").onclick = () => seek(t - 30);
 $("fwd").onclick = () => seek(t + 30);
@@ -672,14 +758,29 @@ window.addEventListener("resize", () => drawStrip(t));
 // at city-wide zoom, only dropped or selected feeders keep their name tag
 const zoomTags = () => $("map").classList.toggle("lowz", map.getZoom() < 14.75);
 map.on("zoomend", zoomTags); zoomTags();
-map.on("zoomend moveend", () => render());
+map.on("zoomend moveend", () => { lastDecl = 0; render(); });
 // open from a shared link, else in a working state: Sep 11 at the evening peak
 const H = new URLSearchParams(location.hash.slice(1));
 if (H.get("v") === "heat") document.querySelector('.seg [data-mode="heat"]').click();
 seek(H.has("t") ? +H.get("t") || 0 : DAYS.indexOf("2026-09-11") * W + (1149 - T0));
-const hf = H.has("t") ? H.get("f") : "Diversion Feeder 3";
+const hf = H.has("t") ? H.get("f") : [...curOff.keys()][0];
 if (FD[hf]) select(hf);
 if (layers[H.get("b")]) { $("q").value = H.get("b"); pickBrgy(H.get("b")); }
 let savedLang = null; try { savedLang = localStorage.getItem("lang"); } catch {}
 setLang(H.get("l") || savedLang || "en");
+// Background Sheet check. New rows are cached, then applied by one quiet reload if the viewer has not
+// touched anything yet; otherwise the "New outage reports" button appears.
+let touched = false;
+for (const ev of ["pointerdown", "keydown", "wheel"]) addEventListener(ev, () => touched = true, {capture: true, once: true});
+async function checkSheet() {
+  const s = await getSheet();
+  if (!s || s === sheetText) return;
+  lsSet("sheet", s);
+  let reloaded = null; try { reloaded = sessionStorage.getItem("sheetReload"); } catch {}
+  if (!touched && lsGet("sheet") === s && reloaded === null) {
+    try { sessionStorage.setItem("sheetReload", "1"); } catch { $("upd").hidden = false; return; }
+    location.reload();
+  } else $("upd").hidden = false;
+}
+if (SHEET_CSV) { checkSheet(); setInterval(checkSheet, 5 * 60000); }
 </script>
